@@ -1,10 +1,5 @@
 package com.example.demo.controller;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.List;
-
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -24,59 +19,31 @@ public class PdfTempController {
     }
 
     @PostMapping("/generate")
-    public ResponseEntity<byte[]> generateVacationPdf(
-            @RequestBody VacationRequestDTO request) {
-
+    public ResponseEntity<byte[]> generateVacationPdf(@RequestBody VacationRequestDTO request) {
         byte[] pdfBytes = pdfTempService.generateVacationRequestPdf(request);
 
         return ResponseEntity.ok()
-                .header("Content-Type", "application/pdf")
-                .header("Content-Disposition", "attachment; filename=vacation-request.pdf")
+                .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=vacation-request.pdf")
                 .body(pdfBytes);
     }
 
     @GetMapping("/verify/{code}")
-    public ResponseEntity<?> verifyDocument(@PathVariable String code) {
-        try {
-            Path metadataPath = Paths.get("generated-pdfs", code + ".txt");
+    public ResponseEntity<String> verifyDocumentPage(@PathVariable String code) {
+        String html = pdfTempService.buildVerifyPageHtml(code);
 
-            if (!Files.exists(metadataPath)) {
-                return ResponseEntity.status(404).body("Document not found");
-            }
-
-            List<String> lines = Files.readAllLines(metadataPath);
-
-            String filePath = null;
-
-            for (String line : lines) {
-                String[] parts = line.split("=", 2);
-                if (parts.length == 2 && parts[0].equals("filePath")) {
-                    filePath = parts[1];
-                    break;
-                }
-            }
-
-            if (filePath == null || filePath.isBlank()) {
-                return ResponseEntity.status(404).body("PDF path not found in metadata");
-            }
-
-            Path pdfPath = Paths.get(filePath);
-
-            if (!Files.exists(pdfPath)) {
-                return ResponseEntity.status(404).body("PDF file not found");
-            }
-
-            byte[] pdfBytes = Files.readAllBytes(pdfPath);
-
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE)
-                    .header(HttpHeaders.CONTENT_DISPOSITION,
-                            "inline; filename=\"" + pdfPath.getFileName().toString() + "\"")
-                    .body(pdfBytes);
-
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body("Error verifying document");
-        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.TEXT_HTML)
+                .body(html);
     }
 
+    @GetMapping(value = "/verify/{code}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> getVerifiedPdf(@PathVariable String code) {
+        byte[] pdfBytes = pdfTempService.getVerifiedPdfBytes(code);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"verified-document.pdf\"")
+                .body(pdfBytes);
+    }
 }

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Document Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .card {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            padding: 32px;
+        }
+
+        .status {
+            color: #0f9d58;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .row {
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="status">✅ VALID DOCUMENT</div>
+
+        <div class="row"><span class="label">Verification Code:</span> {{code}}</div>
+        <div class="row"><span class="label">Full Name:</span> {{fullName}}</div>
+        <div class="row"><span class="label">Issued Date:</span> {{issuedDate}}</div>
+        <div class="row"><span class="label">Document Type:</span> {{documentType}}</div>
+
+        <a class="button" href="{{pdfUrl}}" target="_blank">Open PDF</a>
+    </div>
+</body>
+</html>

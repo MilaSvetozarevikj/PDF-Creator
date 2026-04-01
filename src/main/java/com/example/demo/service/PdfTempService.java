@@ -14,6 +14,9 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Base64;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.core.io.ClassPathResource;
@@ -333,6 +336,83 @@ public class PdfTempService {
 
         } catch (Exception e) {
             throw new RuntimeException("Failed to save metadata file", e);
+        }
+    }
+
+    public String buildVerifyPageHtml(String code) {
+        try {
+            Path metadataPath = Paths.get("generated-pdfs", code + ".txt");
+
+            if (!Files.exists(metadataPath)) {
+                String html = loadHtmlTemplate("templates/verify-invalid.html");
+                html = html.replace("{{code}}", safe(code));
+                html = html.replace("{{message}}", "Document not found.");
+                return html;
+            }
+
+            List<String> lines = Files.readAllLines(metadataPath);
+            Map<String, String> metadata = new HashMap<>();
+
+            for (String line : lines) {
+                String[] parts = line.split("=", 2);
+                if (parts.length == 2) {
+                    metadata.put(parts[0], parts[1]);
+                }
+            }
+
+            String html = loadHtmlTemplate("templates/verify-valid.html");
+            html = html.replace("{{code}}", safe(code));
+            html = html.replace("{{fullName}}", safe(metadata.get("fullName")));
+            html = html.replace("{{issuedDate}}", safe(metadata.get("issuedDate")));
+            html = html.replace("{{documentType}}", safe(metadata.get("documentType")));
+
+            String pdfUrl = "http://localhost:8080/api/documents/verify/" + code + "/pdf";
+            html = html.replace("{{pdfUrl}}", safe(pdfUrl));
+
+            return html;
+
+        } catch (Exception e) {
+            String html = loadHtmlTemplate("templates/verify-invalid.html");
+            html = html.replace("{{code}}", safe(code));
+            html = html.replace("{{message}}", "Error while verifying document.");
+            return html;
+        }
+    }
+
+    public byte[] getVerifiedPdfBytes(String code) {
+        try {
+            Path metadataPath = Paths.get("generated-pdfs", code + ".txt");
+
+            if (!Files.exists(metadataPath)) {
+                throw new RuntimeException("Document not found");
+            }
+
+            List<String> lines = Files.readAllLines(metadataPath);
+
+            String filePath = null;
+
+            for (String line : lines) {
+                String[] parts = line.split("=", 2);
+                if (parts.length == 2 && parts[0].equals("filePath")) {
+                    filePath = parts[1].trim();
+                    break;
+                }
+            }
+
+            if (filePath == null || filePath.isBlank()) {
+                throw new RuntimeException("PDF path not found in metadata");
+            }
+
+            Path pdfPath = Paths.get(filePath);
+
+            if (!Files.exists(pdfPath)) {
+                throw new RuntimeException("PDF file not found");
+            }
+
+            return Files.readAllBytes(pdfPath);
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error opening verified PDF", e);
         }
     }
 
