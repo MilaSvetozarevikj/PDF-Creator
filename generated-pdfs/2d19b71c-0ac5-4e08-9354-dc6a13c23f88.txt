@@ -1,0 +1,6 @@
+verificationCode=2d19b71c-0ac5-4e08-9354-dc6a13c23f88
+fullName=Angel
+issuedDate=02.04.2026
+filePath=C:\Users\SystemiX-D-6\Desktop\demo\generated-pdfs\vacation-request-1775123938635.pdf
+documentType=Vacation Request
+valid=true

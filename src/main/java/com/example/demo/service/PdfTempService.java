@@ -13,15 +13,19 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Comparator;
+import java.util.stream.Stream;
 
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
+import com.example.demo.DTO.DocumentInfoDTO;
 import com.example.demo.DTO.VacationRequestDTO;
 import com.example.demo.enums.WatermarkType;
 import com.itextpdf.html2pdf.HtmlConverter;
@@ -418,6 +422,83 @@ public class PdfTempService {
 
     private String safe(String value) {
         return value == null ? "" : value;
+    }
+
+    public List<DocumentInfoDTO> searchDocuments(DocumentInfoDTO search) {
+        try {
+            Path dirPath = Paths.get("generated-pdfs");
+
+            if (!Files.exists(dirPath)) {
+                return new ArrayList<>();
+            }
+
+            List<DocumentInfoDTO> documents = new ArrayList<>();
+
+            try (Stream<Path> paths = Files.list(dirPath)) {
+                paths.filter(path -> path.toString().endsWith(".txt"))
+                        .sorted(Comparator.reverseOrder())
+                        .forEach(path -> {
+                            try {
+                                List<String> lines = Files.readAllLines(path);
+                                Map<String, String> metadata = new HashMap<>();
+
+                                for (String line : lines) {
+                                    String[] parts = line.split("=", 2);
+                                    if (parts.length == 2) {
+                                        metadata.put(parts[0], parts[1]);
+                                    }
+                                }
+
+                                String verificationCode = metadata.getOrDefault("verificationCode", "");
+                                String fullName = metadata.getOrDefault("fullName", "");
+                                String issuedDate = metadata.getOrDefault("issuedDate", "");
+                                String filePath = metadata.getOrDefault("filePath", "");
+                                String documentType = metadata.getOrDefault("documentType", "");
+
+                                boolean matchesVerificationCode = search.getVerificationCode() == null
+                                        || search.getVerificationCode().isBlank()
+                                        || verificationCode.toLowerCase()
+                                                .contains(search.getVerificationCode().toLowerCase());
+
+                                boolean matchesFullName = search.getFullName() == null || search.getFullName().isBlank()
+                                        || fullName.toLowerCase().contains(search.getFullName().toLowerCase());
+
+                                boolean matchesIssuedDate = search.getIssuedDate() == null
+                                        || search.getIssuedDate().isBlank()
+                                        || issuedDate.toLowerCase().contains(search.getIssuedDate().toLowerCase());
+
+                                boolean matchesFilePath = search.getFilePath() == null || search.getFilePath().isBlank()
+                                        || filePath.toLowerCase().contains(search.getFilePath().toLowerCase());
+
+                                boolean matchesDocumentType = search.getDocumentType() == null
+                                        || search.getDocumentType().isBlank()
+                                        || documentType.toLowerCase().contains(search.getDocumentType().toLowerCase());
+
+                                if (matchesVerificationCode
+                                        && matchesFullName
+                                        && matchesIssuedDate
+                                        && matchesFilePath
+                                        && matchesDocumentType) {
+
+                                    documents.add(new DocumentInfoDTO(
+                                            verificationCode,
+                                            fullName,
+                                            issuedDate,
+                                            filePath,
+                                            documentType));
+                                }
+
+                            } catch (Exception e) {
+                                throw new RuntimeException("Failed to read metadata file: " + path, e);
+                            }
+                        });
+            }
+
+            return documents;
+
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to search documents", e);
+        }
     }
 
     private String formatDate(LocalDate date, DateTimeFormatter formatter) {

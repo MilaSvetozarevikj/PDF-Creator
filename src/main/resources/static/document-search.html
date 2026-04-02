@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Search</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #1f2937;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        input, select {
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .search-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .clear-btn {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: white;
+        }
+
+        th, td {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f9fafb;
+        }
+
+        .status-true {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .status-false {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .open-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .empty {
+            margin-top: 12px;
+            color: #6b7280;
+        }
+
+        @media (max-width: 800px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>Search Documents</h1>
+
+        <div class="grid">
+            <div class="field">
+                <label for="verificationCode">Verification Code</label>
+                <input type="text" id="verificationCode">
+            </div>
+
+            <div class="field">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName">
+            </div>
+
+            <div class="field">
+                <label for="issuedDate">Issued Date</label>
+                <input type="text" id="issuedDate" placeholder="dd.MM.yyyy">
+            </div>
+
+            <div class="field">
+                <label for="filePath">File Path</label>
+                <input type="text" id="filePath">
+            </div>
+
+            <div class="field">
+                <label for="documentType">Document Type</label>
+                <input type="text" id="documentType">
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <button class="search-btn" onclick="searchDocuments()">Search</button>
+            <button class="clear-btn" onclick="clearForm()">Clear</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h1>Results</h1>
+        <div id="resultsContainer">
+            <div class="empty">No search performed yet.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function searchDocuments() {
+        const body = {
+            verificationCode: document.getElementById('verificationCode').value,
+            fullName: document.getElementById('fullName').value,
+            issuedDate: document.getElementById('issuedDate').value,
+            filePath: document.getElementById('filePath').value,
+            documentType: document.getElementById('documentType').value
+        };
+
+        const response = await fetch('/api/documents/search', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+        });
+
+        const data = await response.json();
+        renderResults(data);
+    }
+
+    function renderResults(data) {
+        const container = document.getElementById('resultsContainer');
+
+        if (!data || data.length === 0) {
+            container.innerHTML = '<div class="empty">No documents found.</div>';
+            return;
+        }
+
+        let html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Verification Code</th>
+                        <th>Full Name</th>
+                        <th>Issued Date</th>
+                        <th>Document Type</th>
+                        <th>Open Verify</th>
+                        <th>Open PDF</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        data.forEach(doc => {
+            html += `
+                <tr>
+                    <td>${doc.verificationCode || ''}</td>
+                    <td>${doc.fullName || ''}</td>
+                    <td>${doc.issuedDate || ''}</td>
+                    <td>${doc.documentType || ''}</td>
+                    <td>
+                        <a class="open-link" target="_blank"
+                           href="/api/documents/verify/${doc.verificationCode}">
+                           Verify Page
+                        </a>
+                    </td>
+                    <td>
+                        <a class="open-link" target="_blank"
+                           href="/api/documents/verify/${doc.verificationCode}/pdf">
+                           PDF
+                        </a>
+                    </td>
+                </tr>
+            `;
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+    }
+
+    function clearForm() {
+        document.getElementById('verificationCode').value = '';
+        document.getElementById('fullName').value = '';
+        document.getElementById('issuedDate').value = '';
+        document.getElementById('filePath').value = '';
+        document.getElementById('documentType').value = '';
+        document.getElementById('resultsContainer').innerHTML =
+            '<div class="empty">No search performed yet.</div>';
+    }
+</script>
+</body>
+</html>

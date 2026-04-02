@@ -5,6 +5,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
+import com.example.demo.DTO.DocumentInfoDTO;
 import com.example.demo.DTO.VacationRequestDTO;
 import com.example.demo.service.PdfTempService;
 
@@ -45,5 +48,13 @@ public class PdfTempController {
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE)
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"verified-document.pdf\"")
                 .body(pdfBytes);
+    }
+
+    @PostMapping("/search")
+    public ResponseEntity<List<DocumentInfoDTO>> searchDocuments(
+            @RequestBody DocumentInfoDTO infoDTO) {
+
+        List<DocumentInfoDTO> result = pdfTempService.searchDocuments(infoDTO);
+        return ResponseEntity.ok(result);
     }
 }
