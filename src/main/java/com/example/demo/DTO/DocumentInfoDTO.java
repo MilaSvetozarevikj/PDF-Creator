@@ -6,7 +6,8 @@ import lombok.Data;
 public class DocumentInfoDTO {
 
     private String verificationCode;
-    private String fullName;
+    private String employeeName;
+    private String reason;
     private String issuedDate;
     private String filePath;
     private String documentType;
@@ -14,10 +15,12 @@ public class DocumentInfoDTO {
     public DocumentInfoDTO() {
     }
 
-    public DocumentInfoDTO(String verificationCode, String fullName, String issuedDate, String filePath,
+    public DocumentInfoDTO(String verificationCode, String employeeName, String reason, String issuedDate,
+            String filePath,
             String documentType) {
         this.verificationCode = verificationCode;
-        this.fullName = fullName;
+        this.employeeName = employeeName;
+        this.reason = reason;
         this.issuedDate = issuedDate;
         this.filePath = filePath;
         this.documentType = documentType;

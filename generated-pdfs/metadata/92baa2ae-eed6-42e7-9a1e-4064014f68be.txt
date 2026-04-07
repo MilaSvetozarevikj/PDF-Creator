@@ -1,0 +1,7 @@
+verificationCode=92baa2ae-eed6-42e7-9a1e-4064014f68be
+employeeName=Mila Svetozarevic
+reason=Repeated late arrivals
+documentType=WARNING_LETTER
+filePath=C:\Users\SystemiX-D-6\Desktop\demo\generated-pdfs\warning-letter-1775556730479.pdf
+createdAt=2026-04-07T12:12:10.495401100
+valid=true

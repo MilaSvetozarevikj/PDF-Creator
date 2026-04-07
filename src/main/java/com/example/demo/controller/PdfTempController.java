@@ -1,5 +1,8 @@
 package com.example.demo.controller;
 
+import com.example.demo.DTO.DocumentInfoDTO;
+import com.example.demo.DTO.VacationRequestDTO;
+import com.example.demo.service.PdfTempService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -7,12 +10,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import com.example.demo.DTO.DocumentInfoDTO;
-import com.example.demo.DTO.VacationRequestDTO;
-import com.example.demo.service.PdfTempService;
-
 @RestController
-@RequestMapping("/api/documents")
+@RequestMapping("/api/documents/vacation-request")
 public class PdfTempController {
 
     private final PdfTempService pdfTempService;
@@ -51,10 +50,8 @@ public class PdfTempController {
     }
 
     @PostMapping("/search")
-    public ResponseEntity<List<DocumentInfoDTO>> searchDocuments(
-            @RequestBody DocumentInfoDTO infoDTO) {
-
-        List<DocumentInfoDTO> result = pdfTempService.searchDocuments(infoDTO);
+    public ResponseEntity<List<DocumentInfoDTO>> searchDocuments(@RequestBody DocumentInfoDTO search) {
+        List<DocumentInfoDTO> result = pdfTempService.searchDocuments(search);
         return ResponseEntity.ok(result);
     }
 }

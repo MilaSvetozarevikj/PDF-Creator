@@ -1,68 +1,179 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document Verification</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background: #f5f7fb;
             margin: 0;
-            padding: 40px;
-        }
-
-        .card {
-            max-width: 700px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-            padding: 32px;
-        }
-
-        .status {
-            color: #0f9d58;
-            font-size: 28px;
-            font-weight: bold;
-            margin-bottom: 20px;
-        }
-
-        .row {
-            margin-bottom: 12px;
-            font-size: 16px;
-        }
-
-        .label {
-            font-weight: bold;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
             color: #333;
         }
 
-        .button {
-            display: inline-block;
-            margin-top: 24px;
-            padding: 12px 20px;
-            background: #2563eb;
-            color: white;
-            text-decoration: none;
-            border-radius: 10px;
-            font-weight: bold;
+        .container {
+            max-width: 750px;
+            margin: 50px auto;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
         }
 
-        .button:hover {
-            background: #1d4ed8;
+        .header {
+            background: #1f4e79;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .status {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .status .icon {
+            font-size: 50px;
+            color: green;
+        }
+
+        .status h2 {
+            margin: 10px 0 0;
+            color: green;
+            font-size: 24px;
+        }
+
+        .info-box {
+            background: #f9fafb;
+            border: 1px solid #e3e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #ececec;
+            padding-bottom: 10px;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .label {
+            width: 180px;
+            font-weight: bold;
+            color: #1f4e79;
+        }
+
+        .value {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            background: #1f4e79;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: 0.2s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #163a5a;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 18px;
+            font-size: 14px;
+            color: #777;
+            background: #f8f9fa;
+            border-top: 1px solid #eaeaea;
+        }
+
+        @media (max-width: 600px) {
+            .info-row {
+                flex-direction: column;
+            }
+
+            .label {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+
+            .content {
+                padding: 20px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="card">
-        <div class="status">✅ VALID DOCUMENT</div>
-
-        <div class="row"><span class="label">Verification Code:</span> {{code}}</div>
-        <div class="row"><span class="label">Full Name:</span> {{fullName}}</div>
-        <div class="row"><span class="label">Issued Date:</span> {{issuedDate}}</div>
-        <div class="row"><span class="label">Document Type:</span> {{documentType}}</div>
-
-        <a class="button" href="{{pdfUrl}}" target="_blank">Open PDF</a>
+<div class="container">
+    <div class="header">
+        <h1>Document Verification</h1>
     </div>
+
+    <div class="content">
+        <div class="status">
+            <div class="icon">✔</div>
+            <h2>Document is Valid</h2>
+        </div>
+
+        <div class="info-box">
+            <div class="info-row">
+                <div class="label">Verification Code:</div>
+                <div class="value">{{code}}</div>
+            </div>
+
+            <div class="info-row">
+                <div class="label">Employee Name:</div>
+                <div class="value">{{employeeName}}</div>
+            </div>
+
+            <div class="info-row">
+                <div class="label">Reason:</div>
+                <div class="value">{{reason}}</div>
+            </div>
+
+            <div class="info-row">
+                <div class="label">Document Type:</div>
+                <div class="value">{{documentType}}</div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <a class="btn" href="{{pdfUrl}}" target="_blank">Open PDF</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        This document has been successfully verified by the system.
+    </div>
+</div>
 </body>
 </html>

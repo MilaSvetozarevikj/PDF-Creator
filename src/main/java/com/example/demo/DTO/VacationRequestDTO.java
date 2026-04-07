@@ -12,7 +12,7 @@ public class VacationRequestDTO {
 
     public VacationRequestDTO data;
 
-    private String fullName;
+    private String employeeName;
     private WatermarkType watermarkType;
     private String watermarkText;
     private String watermarkImage;

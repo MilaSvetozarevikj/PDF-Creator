@@ -1,0 +1,7 @@
+verificationCode=f9993fca-cb17-40f8-b923-4ac543fa4633
+employeeName=Mila Svetozarevic
+reason=Flu and fever
+documentType=SICK_LEAVE
+filePath=C:\Users\SystemiX-D-6\Desktop\demo\generated-pdfs\sick-leave-1775556723046.pdf
+createdAt=2026-04-07T12:12:03.083171800
+valid=true

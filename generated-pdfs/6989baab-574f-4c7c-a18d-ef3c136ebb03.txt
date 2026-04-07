@@ -1,6 +1,0 @@
-verificationCode=6989baab-574f-4c7c-a18d-ef3c136ebb03
-fullName=Mila Svetozarevic
-issuedDate=01.04.2026
-filePath=C:\Users\SystemiX-D-6\Desktop\demo\generated-pdfs\vacation-request-1775038924626.pdf
-documentType=Vacation Request
-valid=true

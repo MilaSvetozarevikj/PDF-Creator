@@ -44,6 +44,8 @@ import com.itextpdf.layout.element.Image;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.VerticalAlignment;
+import com.itextpdf.html2pdf.ConverterProperties;
+import com.itextpdf.html2pdf.resolver.font.DefaultFontProvider;
 
 @Service
 public class PdfTempService {
@@ -52,7 +54,8 @@ public class PdfTempService {
         try {
             String verificationCode = UUID.randomUUID().toString();
             String issuedDate = LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
-            String verificationUrl = "http://localhost:8080/api/documents/verify/" + verificationCode;
+            String verificationUrl = "http://localhost:8080/api/documents/vacation-request/verify/" + verificationCode
+                    + "/pdf";
             String qrCodeBase64 = generateQrCodeBase64(verificationUrl);
 
             String html = loadHtmlTemplate("templates/vacation-request.html");
@@ -79,7 +82,7 @@ public class PdfTempService {
 
             saveMetadataFile(
                     verificationCode,
-                    request.getFullName(),
+                    request.getEmployeeName(),
                     issuedDate,
                     savedFilePath);
 
@@ -131,7 +134,7 @@ public class PdfTempService {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
-        html = html.replace("{{fullName}}", safe(dto.getFullName()));
+        html = html.replace("{{employeeName}}", safe(dto.getEmployeeName()));
         html = html.replace("{{startDate}}", formatDate(dto.getStartDate(), formatter));
         html = html.replace("{{endDate}}", formatDate(dto.getEndDate(), formatter));
         html = html.replace("{{returnDate}}", formatDate(dto.getReturnDate(), formatter));
@@ -147,8 +150,21 @@ public class PdfTempService {
 
     private byte[] generatePdfFromHtml(String html) {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-            HtmlConverter.convertToPdf(html, outputStream);
+
+            ConverterProperties props = new ConverterProperties();
+
+            DefaultFontProvider fontProvider = new DefaultFontProvider(false, false, false);
+
+            ClassPathResource resource = new ClassPathResource("fonts/CenturyGothicPaneuropeanLight.ttf");
+
+            fontProvider.addFont(resource.getFile().getAbsolutePath());
+
+            props.setFontProvider(fontProvider);
+
+            HtmlConverter.convertToPdf(html, outputStream, props);
+
             return outputStream.toByteArray();
+
         } catch (Exception e) {
             throw new RuntimeException("Failed to generate PDF", e);
         }
@@ -316,11 +332,11 @@ public class PdfTempService {
 
     private void saveMetadataFile(
             String verificationCode,
-            String fullName,
+            String employeeName,
             String issuedDate,
             String filePath) {
         try {
-            Path dirPath = Paths.get("generated-pdfs");
+            Path dirPath = Paths.get("generated-pdfs", "metadata");
 
             if (!Files.exists(dirPath)) {
                 Files.createDirectories(dirPath);
@@ -330,7 +346,7 @@ public class PdfTempService {
 
             String content = ""
                     + "verificationCode=" + verificationCode + System.lineSeparator()
-                    + "fullName=" + safe(fullName) + System.lineSeparator()
+                    + "employeeName=" + safe(employeeName) + System.lineSeparator()
                     + "issuedDate=" + issuedDate + System.lineSeparator()
                     + "filePath=" + filePath + System.lineSeparator()
                     + "documentType=Vacation Request" + System.lineSeparator()
@@ -345,7 +361,7 @@ public class PdfTempService {
 
     public String buildVerifyPageHtml(String code) {
         try {
-            Path metadataPath = Paths.get("generated-pdfs", code + ".txt");
+            Path metadataPath = Paths.get("generated-pdfs", "metadata", code + ".txt");
 
             if (!Files.exists(metadataPath)) {
                 String html = loadHtmlTemplate("templates/verify-invalid.html");
@@ -366,11 +382,11 @@ public class PdfTempService {
 
             String html = loadHtmlTemplate("templates/verify-valid.html");
             html = html.replace("{{code}}", safe(code));
-            html = html.replace("{{fullName}}", safe(metadata.get("fullName")));
+            html = html.replace("{{employeeName}}", safe(metadata.get("employeeName")));
             html = html.replace("{{issuedDate}}", safe(metadata.get("issuedDate")));
             html = html.replace("{{documentType}}", safe(metadata.get("documentType")));
 
-            String pdfUrl = "http://localhost:8080/api/documents/verify/" + code + "/pdf";
+            String pdfUrl = "http://localhost:8080/api/documents/vacation-request/verify/" + code + "/pdf";
             html = html.replace("{{pdfUrl}}", safe(pdfUrl));
 
             return html;
@@ -385,7 +401,7 @@ public class PdfTempService {
 
     public byte[] getVerifiedPdfBytes(String code) {
         try {
-            Path metadataPath = Paths.get("generated-pdfs", code + ".txt");
+            Path metadataPath = Paths.get("generated-pdfs", "metadata", code + ".txt");
 
             if (!Files.exists(metadataPath)) {
                 throw new RuntimeException("Document not found");
@@ -426,7 +442,11 @@ public class PdfTempService {
 
     public List<DocumentInfoDTO> searchDocuments(DocumentInfoDTO search) {
         try {
-            Path dirPath = Paths.get("generated-pdfs");
+            Path dirPath = Paths.get("generated-pdfs", "metadata");
+
+            if (!Files.exists(dirPath)) {
+                return new ArrayList<>();
+            }
 
             if (!Files.exists(dirPath)) {
                 return new ArrayList<>();
@@ -450,7 +470,8 @@ public class PdfTempService {
                                 }
 
                                 String verificationCode = metadata.getOrDefault("verificationCode", "");
-                                String fullName = metadata.getOrDefault("fullName", "");
+                                String employeeName = metadata.getOrDefault("employeeName", "");
+                                String reason = metadata.getOrDefault("reason", "");
                                 String issuedDate = metadata.getOrDefault("issuedDate", "");
                                 String filePath = metadata.getOrDefault("filePath", "");
                                 String documentType = metadata.getOrDefault("documentType", "");
@@ -460,8 +481,13 @@ public class PdfTempService {
                                         || verificationCode.toLowerCase()
                                                 .contains(search.getVerificationCode().toLowerCase());
 
-                                boolean matchesFullName = search.getFullName() == null || search.getFullName().isBlank()
-                                        || fullName.toLowerCase().contains(search.getFullName().toLowerCase());
+                                boolean matchesEmployeeName = search.getEmployeeName() == null
+                                        || search.getEmployeeName().isBlank()
+                                        || employeeName.toLowerCase().contains(search.getEmployeeName().toLowerCase());
+
+                                boolean matchesReason = search.getReason() == null
+                                        || search.getReason().isBlank()
+                                        || reason.toLowerCase().contains(search.getReason().toLowerCase());
 
                                 boolean matchesIssuedDate = search.getIssuedDate() == null
                                         || search.getIssuedDate().isBlank()
@@ -475,14 +501,16 @@ public class PdfTempService {
                                         || documentType.toLowerCase().contains(search.getDocumentType().toLowerCase());
 
                                 if (matchesVerificationCode
-                                        && matchesFullName
+                                        && matchesEmployeeName
+                                        && matchesReason
                                         && matchesIssuedDate
                                         && matchesFilePath
                                         && matchesDocumentType) {
 
                                     documents.add(new DocumentInfoDTO(
                                             verificationCode,
-                                            fullName,
+                                            employeeName,
+                                            reason,
                                             issuedDate,
                                             filePath,
                                             documentType));

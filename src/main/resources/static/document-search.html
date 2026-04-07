@@ -1,263 +1,810 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document Search</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document Search</title>
+  <style>
+    * { box-sizing: border-box; }
 
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0b1220, #172033);
+      color: #e5e7eb;
+      min-height: 100vh;
+    }
 
-        .card {
-            background: white;
-            border-radius: 14px;
-            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
-            padding: 24px;
-            margin-bottom: 24px;
-        }
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 36px 20px 48px;
+    }
 
-        h1 {
-            margin-top: 0;
-            color: #1f2937;
-        }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-        }
+    .card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+      padding: 24px;
+    }
 
-        .field {
-            display: flex;
-            flex-direction: column;
-        }
+    .hero-card h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+    }
 
-        label {
-            font-weight: bold;
-            margin-bottom: 6px;
-            color: #374151;
-        }
+    .hero-card p {
+      margin: 0;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
 
-        input, select {
-            padding: 10px 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            font-size: 14px;
-        }
+    .stats-label {
+      color: #94a3b8;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
 
-        .actions {
-            margin-top: 20px;
-            display: flex;
-            gap: 12px;
-        }
+    .stats-number {
+      font-size: 42px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
 
-        button {
-            padding: 10px 18px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-        }
+    .stats-text {
+      color: #cbd5e1;
+      font-size: 14px;
+    }
 
-        .search-btn {
-            background: #2563eb;
-            color: white;
-        }
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+    }
 
-        .clear-btn {
-            background: #e5e7eb;
-            color: #111827;
-        }
+    h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+    }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            background: white;
-        }
+    .subtext {
+      margin: -8px 0 18px;
+      color: #94a3b8;
+      font-size: 14px;
+      line-height: 1.5;
+    }
 
-        th, td {
-            border-bottom: 1px solid #e5e7eb;
-            padding: 12px;
-            text-align: left;
-            font-size: 14px;
-        }
+    .field {
+      margin-bottom: 16px;
+    }
 
-        th {
-            background: #f9fafb;
-        }
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #cbd5e1;
+    }
 
-        .status-true {
-            color: #16a34a;
-            font-weight: bold;
-        }
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: white;
+      font-size: 14px;
+      outline: none;
+    }
 
-        .status-false {
-            color: #dc2626;
-            font-weight: bold;
-        }
+    .field input::placeholder {
+      color: #94a3b8;
+    }
 
-        .open-link {
-            color: #2563eb;
-            text-decoration: none;
-            font-weight: bold;
-        }
+    .field input:focus,
+    .field select:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 4px rgba(129,140,248,0.18);
+    }
 
-        .empty {
-            margin-top: 12px;
-            color: #6b7280;
-        }
+    .hidden {
+      display: none;
+    }
 
-        @media (max-width: 800px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
 
-            table {
-                display: block;
-                overflow-x: auto;
-            }
-        }
-    </style>
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: #6366f1;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #4f46e5;
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.14);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .status {
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .message {
+      display: none;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+    }
+
+    .message.success {
+      display: block;
+      background: rgba(34,197,94,0.14);
+      border: 1px solid rgba(34,197,94,0.35);
+      color: #bbf7d0;
+    }
+
+    .message.error {
+      display: block;
+      background: rgba(239,68,68,0.14);
+      border: 1px solid rgba(239,68,68,0.35);
+      color: #fecaca;
+    }
+
+    .loader {
+      display: none;
+      margin-top: 10px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .results-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      color: #94a3b8;
+      border: 1px dashed rgba(255,255,255,0.14);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .result-card {
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.05);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .result-title {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background: rgba(99,102,241,0.18);
+      color: #c7d2fe;
+      white-space: nowrap;
+    }
+
+    .result-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .meta-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .meta-label {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .meta-value {
+      font-size: 14px;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .action-link {
+      text-decoration: none;
+      display: inline-block;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .preview-link {
+      background: rgba(59,130,246,0.18);
+      color: #bfdbfe;
+      border: 1px solid rgba(59,130,246,0.35);
+    }
+
+    .download-link {
+      background: rgba(34,197,94,0.18);
+      color: #bbf7d0;
+      border: 1px solid rgba(34,197,94,0.35);
+    }
+
+    .verify-link {
+      background: rgba(255,255,255,0.08);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .pagination {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 8px;
+    }
+
+    .pagination button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.08);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: rgba(255,255,255,0.14);
+    }
+
+    .pagination button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page-info {
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .hero, .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .result-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="container">
+<div class="page">
+  <div class="hero">
+    <div class="card hero-card">
+      <h1>Document Search Portal</h1>
+      <p>Choose a document type and use its own search form. Paging is handled in the interface.</p>
+    </div>
+
     <div class="card">
-        <h1>Search Documents</h1>
+      <div class="stats-label">Results</div>
+      <div class="stats-number" id="resultCount">0</div>
+      <div class="stats-text" id="statusText">Choose a document type</div>
+    </div>
+  </div>
 
-        <div class="grid">
-            <div class="field">
-                <label for="verificationCode">Verification Code</label>
-                <input type="text" id="verificationCode">
-            </div>
+  <div class="layout">
+    <div class="card">
+      <h2>Search Filters</h2>
+      <p class="subtext">Every document type has its own search endpoint.</p>
 
-            <div class="field">
-                <label for="fullName">Full Name</label>
-                <input type="text" id="fullName">
-            </div>
+      <div class="field">
+        <label for="documentType">Document Type</label>
+        <select id="documentType">
+          <option value="">-- Select document type --</option>
+          <option value="VACATION_REQUEST">Vacation Request</option>
+          <option value="SICK_LEAVE">Sick Leave</option>
+          <option value="WORK_FROM_HOME">Work From Home</option>
+          <option value="WARNING_LETTER">Warning Letter</option>
+        </select>
+      </div>
 
-            <div class="field">
-                <label for="issuedDate">Issued Date</label>
-                <input type="text" id="issuedDate" placeholder="dd.MM.yyyy">
-            </div>
-
-            <div class="field">
-                <label for="filePath">File Path</label>
-                <input type="text" id="filePath">
-            </div>
-
-            <div class="field">
-                <label for="documentType">Document Type</label>
-                <input type="text" id="documentType">
-            </div>
-
+      <form id="vacationForm" class="hidden">
+        <div class="field">
+          <label for="vacVerificationCode">Verification Code</label>
+          <input type="text" id="vacVerificationCode">
         </div>
-
+        <div class="field">
+          <label for="vacEmployeeName">Employee Name</label>
+          <input type="text" id="vacEmployeeName">
+        </div>
+        <div class="field">
+          <label for="vacIssuedDate">Issued Date</label>
+          <input type="text" id="vacIssuedDate" placeholder="07.04.2026">
+        </div>
         <div class="actions">
-            <button class="search-btn" onclick="searchDocuments()">Search</button>
-            <button class="clear-btn" onclick="clearForm()">Clear</button>
+          <button type="submit" class="btn btn-primary">Search Vacation Request</button>
+          <button type="button" class="btn btn-secondary" onclick="clearVacationForm()">Clear</button>
         </div>
+        <div class="loader" id="vacLoader">Searching...</div>
+      </form>
+
+      <form id="sickLeaveForm" class="hidden">
+        <div class="field">
+          <label for="sickVerificationCode">Verification Code</label>
+          <input type="text" id="sickVerificationCode">
+        </div>
+        <div class="field">
+          <label for="sickEmployeeName">Employee Name</label>
+          <input type="text" id="sickEmployeeName">
+        </div>
+        <div class="field">
+          <label for="sickReason">Reason</label>
+          <input type="text" id="sickReason">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Search Sick Leave</button>
+          <button type="button" class="btn btn-secondary" onclick="clearSickLeaveForm()">Clear</button>
+        </div>
+        <div class="loader" id="sickLoader">Searching...</div>
+      </form>
+
+      <form id="wfhForm" class="hidden">
+        <div class="field">
+          <label for="wfhVerificationCode">Verification Code</label>
+          <input type="text" id="wfhVerificationCode">
+        </div>
+        <div class="field">
+          <label for="wfhEmployeeName">Employee Name</label>
+          <input type="text" id="wfhEmployeeName">
+        </div>
+        <div class="field">
+          <label for="wfhReason">Reason</label>
+          <input type="text" id="wfhReason">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Search Work From Home</button>
+          <button type="button" class="btn btn-secondary" onclick="clearWfhForm()">Clear</button>
+        </div>
+        <div class="loader" id="wfhLoader">Searching...</div>
+      </form>
+
+      <form id="warningForm" class="hidden">
+        <div class="field">
+          <label for="warnVerificationCode">Verification Code</label>
+          <input type="text" id="warnVerificationCode">
+        </div>
+        <div class="field">
+          <label for="warnEmployeeName">Employee Name</label>
+          <input type="text" id="warnEmployeeName">
+        </div>
+        <div class="field">
+          <label for="warnReason">Reason</label>
+          <input type="text" id="warnReason">
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Search Warning Letter</button>
+          <button type="button" class="btn btn-secondary" onclick="clearWarningForm()">Clear</button>
+        </div>
+        <div class="loader" id="warnLoader">Searching...</div>
+      </form>
     </div>
 
     <div class="card">
-        <h1>Results</h1>
-        <div id="resultsContainer">
-            <div class="empty">No search performed yet.</div>
-        </div>
+      <div class="toolbar">
+        <h2 style="margin:0;">Results</h2>
+        <div class="status" id="topStatus">No search yet</div>
+      </div>
+
+      <div id="messageBox" class="message"></div>
+
+      <div id="results" class="results-grid">
+        <div class="empty-state">Select a document type and search.</div>
+      </div>
+
+      <div id="pagination" class="pagination">
+        <button id="prevBtn" type="button">Previous</button>
+        <span id="pageInfo" class="page-info">Page 1 of 1</span>
+        <button id="nextBtn" type="button">Next</button>
+      </div>
     </div>
+  </div>
 </div>
 
 <script>
-    async function searchDocuments() {
-        const body = {
-            verificationCode: document.getElementById('verificationCode').value,
-            fullName: document.getElementById('fullName').value,
-            issuedDate: document.getElementById('issuedDate').value,
-            filePath: document.getElementById('filePath').value,
-            documentType: document.getElementById('documentType').value
-        };
+  const documentTypeSelect = document.getElementById("documentType");
+  const resultCount = document.getElementById("resultCount");
+  const statusText = document.getElementById("statusText");
+  const topStatus = document.getElementById("topStatus");
+  const results = document.getElementById("results");
+  const messageBox = document.getElementById("messageBox");
 
-        const response = await fetch('/api/documents/search', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(body)
-        });
+  const pagination = document.getElementById("pagination");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const pageInfo = document.getElementById("pageInfo");
 
-        const data = await response.json();
-        renderResults(data);
+  let currentType = "";
+  let currentPage = 0;
+  const pageSize = 5;
+  let allResults = [];
+
+  const forms = {
+    VACATION_REQUEST: document.getElementById("vacationForm"),
+    SICK_LEAVE: document.getElementById("sickLeaveForm"),
+    WORK_FROM_HOME: document.getElementById("wfhForm"),
+    WARNING_LETTER: document.getElementById("warningForm")
+  };
+
+  const config = {
+    VACATION_REQUEST: {
+      search: "/api/documents/vacation-request/search",
+      verify: (code) => `/api/documents/vacation-request/verify/${encodeURIComponent(code)}`,
+      pdf: (code) => `/api/documents/vacation-request/verify/${encodeURIComponent(code)}/pdf`,
+      getPayload: () => ({
+        verificationCode: document.getElementById("vacVerificationCode").value.trim(),
+        employeeName: document.getElementById("vacEmployeeName").value.trim(),
+        issuedDate: document.getElementById("vacIssuedDate").value.trim()
+      }),
+      getLoader: () => document.getElementById("vacLoader")
+    },
+
+    SICK_LEAVE: {
+      search: "/api/documents/sick-leave/search",
+      verify: (code) => `/api/documents/sick-leave/verify/${encodeURIComponent(code)}`,
+      pdf: (code) => `/api/documents/sick-leave/verify/${encodeURIComponent(code)}/pdf`,
+      getPayload: () => ({
+        verificationCode: document.getElementById("sickVerificationCode").value.trim(),
+        employeeName: document.getElementById("sickEmployeeName").value.trim(),
+        reason: document.getElementById("sickReason").value.trim()
+      }),
+      getLoader: () => document.getElementById("sickLoader")
+    },
+
+    WORK_FROM_HOME: {
+      search: "/api/documents/work-from-home/search",
+      verify: (code) => `/api/documents/work-from-home/verify/${encodeURIComponent(code)}`,
+      pdf: (code) => `/api/documents/work-from-home/verify/pdf/${encodeURIComponent(code)}`,
+      getPayload: () => ({
+        verificationCode: document.getElementById("wfhVerificationCode").value.trim(),
+        employeeName: document.getElementById("wfhEmployeeName").value.trim(),
+        reason: document.getElementById("wfhReason").value.trim()
+      }),
+      getLoader: () => document.getElementById("wfhLoader")
+    },
+
+    WARNING_LETTER: {
+      search: "/api/documents/warning-letter/search",
+      verify: (code) => `/api/documents/warning-letter/verify/${encodeURIComponent(code)}`,
+      pdf: (code) => `/api/documents/warning-letter/verify/${encodeURIComponent(code)}/pdf`,
+      getPayload: () => ({
+        verificationCode: document.getElementById("warnVerificationCode").value.trim(),
+        employeeName: document.getElementById("warnEmployeeName").value.trim(),
+        reason: document.getElementById("warnReason").value.trim()
+      }),
+      getLoader: () => document.getElementById("warnLoader")
+    }
+  };
+
+  function hideAllForms() {
+    Object.values(forms).forEach(form => form.classList.add("hidden"));
+  }
+
+  function showMessage(text, type) {
+    messageBox.className = "message " + type;
+    messageBox.textContent = text;
+  }
+
+  function hideMessage() {
+    messageBox.className = "message";
+    messageBox.textContent = "";
+  }
+
+  function escapeHtml(value) {
+    if (value === null || value === undefined) return "";
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function getDisplayName(item) {
+    return item.employeeName || "-";
+  }
+
+  function getExtraField(item, type) {
+    if (type === "VACATION_REQUEST") {
+      return { label: "Issued Date", value: item.issuedDate || "-" };
+    }
+    return { label: "Reason", value: item.reason || "-" };
+  }
+
+  function renderCurrentPage() {
+    const totalElements = allResults.length;
+    const totalPages = totalElements === 0 ? 0 : Math.ceil(totalElements / pageSize);
+    const fromIndex = currentPage * pageSize;
+    const toIndex = Math.min(fromIndex + pageSize, totalElements);
+    const pageItems = allResults.slice(fromIndex, toIndex);
+
+    resultCount.textContent = totalElements;
+    statusText.textContent = totalElements > 0 ? "Search completed successfully" : "No matching documents found";
+    topStatus.textContent = totalElements > 0 ? "Showing results" : "No matching documents found";
+
+    if (!pageItems.length) {
+      results.innerHTML = `<div class="empty-state">No matching documents found.</div>`;
+      pagination.style.display = "none";
+      return;
     }
 
-    function renderResults(data) {
-        const container = document.getElementById('resultsContainer');
+    const urlBuilder = config[currentType];
 
-        if (!data || data.length === 0) {
-            container.innerHTML = '<div class="empty">No documents found.</div>';
-            return;
-        }
+    results.innerHTML = pageItems.map(item => {
+      const code = item.verificationCode || "";
+      const displayName = getDisplayName(item);
+      const displayType = item.documentType || currentType;
+      const extra = getExtraField(item, currentType);
 
-        let html = `
-            <table>
-                <thead>
-                    <tr>
-                        <th>Verification Code</th>
-                        <th>Full Name</th>
-                        <th>Issued Date</th>
-                        <th>Document Type</th>
-                        <th>Open Verify</th>
-                        <th>Open PDF</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
+      const verifyUrl = urlBuilder.verify(code);
+      const pdfUrl = urlBuilder.pdf(code);
 
-        data.forEach(doc => {
-            html += `
-                <tr>
-                    <td>${doc.verificationCode || ''}</td>
-                    <td>${doc.fullName || ''}</td>
-                    <td>${doc.issuedDate || ''}</td>
-                    <td>${doc.documentType || ''}</td>
-                    <td>
-                        <a class="open-link" target="_blank"
-                           href="/api/documents/verify/${doc.verificationCode}">
-                           Verify Page
-                        </a>
-                    </td>
-                    <td>
-                        <a class="open-link" target="_blank"
-                           href="/api/documents/verify/${doc.verificationCode}/pdf">
-                           PDF
-                        </a>
-                    </td>
-                </tr>
-            `;
-        });
+      return `
+        <div class="result-card">
+          <div class="result-top">
+            <h3 class="result-title">${escapeHtml(displayName)}</h3>
+            <span class="tag">${escapeHtml(displayType)}</span>
+          </div>
 
-        html += '</tbody></table>';
-        container.innerHTML = html;
+          <div class="result-meta">
+            <div class="meta-box">
+              <div class="meta-label">Verification Code</div>
+              <div class="meta-value">${escapeHtml(code || "-")}</div>
+            </div>
+
+            <div class="meta-box">
+              <div class="meta-label">Employee Name</div>
+              <div class="meta-value">${escapeHtml(displayName)}</div>
+            </div>
+
+            <div class="meta-box">
+              <div class="meta-label">${escapeHtml(extra.label)}</div>
+              <div class="meta-value">${escapeHtml(extra.value)}</div>
+            </div>
+
+            <div class="meta-box">
+              <div class="meta-label">Document Type</div>
+              <div class="meta-value">${escapeHtml(displayType)}</div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <a class="action-link preview-link" href="${pdfUrl}" target="_blank">Preview</a>
+            <a class="action-link download-link" href="${pdfUrl}" target="_blank">Download</a>
+            <a class="action-link verify-link" href="${verifyUrl}" target="_blank">Verify Page</a>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    if (totalPages <= 1) {
+      pagination.style.display = "none";
+    } else {
+      pagination.style.display = "flex";
+      pageInfo.textContent = `Page ${currentPage + 1} of ${totalPages}`;
+      prevBtn.disabled = currentPage <= 0;
+      nextBtn.disabled = currentPage >= totalPages - 1;
+    }
+  }
+
+  async function executeSearch(type) {
+    hideMessage();
+
+    const settings = config[type];
+    const payload = settings.getPayload();
+    const loader = settings.getLoader();
+
+    loader.style.display = "block";
+    statusText.textContent = "Searching...";
+    topStatus.textContent = "Searching...";
+    results.innerHTML = `<div class="empty-state">Loading results...</div>`;
+    pagination.style.display = "none";
+
+    try {
+      const response = await fetch(settings.search, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const text = await response.text();
+      let data = [];
+
+      try {
+        data = text ? JSON.parse(text) : [];
+      } catch {
+        throw new Error("Response is not valid JSON.");
+      }
+
+      if (!response.ok) {
+        throw new Error(data.message || "Search failed.");
+      }
+
+      allResults = Array.isArray(data) ? data : [];
+      currentPage = 0;
+      renderCurrentPage();
+
+      if (allResults.length > 0) {
+        showMessage("Documents loaded successfully.", "success");
+      } else {
+        hideMessage();
+      }
+
+    } catch (error) {
+      allResults = [];
+      resultCount.textContent = "0";
+      statusText.textContent = "Search failed";
+      topStatus.textContent = "Search failed";
+      results.innerHTML = `<div class="empty-state">Something went wrong while searching.</div>`;
+      pagination.style.display = "none";
+      showMessage(error.message || "Unexpected error occurred.", "error");
+    } finally {
+      loader.style.display = "none";
+    }
+  }
+
+  function clearVacationForm() {
+    document.getElementById("vacVerificationCode").value = "";
+    document.getElementById("vacEmployeeName").value = "";
+    document.getElementById("vacIssuedDate").value = "";
+  }
+
+  function clearSickLeaveForm() {
+    document.getElementById("sickVerificationCode").value = "";
+    document.getElementById("sickEmployeeName").value = "";
+    document.getElementById("sickReason").value = "";
+  }
+
+  function clearWfhForm() {
+    document.getElementById("wfhVerificationCode").value = "";
+    document.getElementById("wfhEmployeeName").value = "";
+    document.getElementById("wfhReason").value = "";
+  }
+
+  function clearWarningForm() {
+    document.getElementById("warnVerificationCode").value = "";
+    document.getElementById("warnEmployeeName").value = "";
+    document.getElementById("warnReason").value = "";
+  }
+
+  documentTypeSelect.addEventListener("change", function () {
+    const type = this.value;
+    currentType = type;
+    currentPage = 0;
+    allResults = [];
+    hideAllForms();
+    hideMessage();
+    pagination.style.display = "none";
+
+    if (!type) {
+      resultCount.textContent = "0";
+      statusText.textContent = "Choose a document type";
+      topStatus.textContent = "No search yet";
+      results.innerHTML = `<div class="empty-state">Select a document type and search.</div>`;
+      return;
     }
 
-    function clearForm() {
-        document.getElementById('verificationCode').value = '';
-        document.getElementById('fullName').value = '';
-        document.getElementById('issuedDate').value = '';
-        document.getElementById('filePath').value = '';
-        document.getElementById('documentType').value = '';
-        document.getElementById('resultsContainer').innerHTML =
-            '<div class="empty">No search performed yet.</div>';
+    forms[type].classList.remove("hidden");
+    resultCount.textContent = "0";
+    statusText.textContent = "Fill the selected form and search";
+    topStatus.textContent = "Waiting for search";
+    results.innerHTML = `<div class="empty-state">Use the selected document form to search.</div>`;
+  });
+
+  prevBtn.addEventListener("click", function () {
+    if (currentPage > 0) {
+      currentPage--;
+      renderCurrentPage();
     }
+  });
+
+  nextBtn.addEventListener("click", function () {
+    const totalPages = Math.ceil(allResults.length / pageSize);
+    if (currentPage < totalPages - 1) {
+      currentPage++;
+      renderCurrentPage();
+    }
+  });
+
+  document.getElementById("vacationForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    executeSearch("VACATION_REQUEST");
+  });
+
+  document.getElementById("sickLeaveForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    executeSearch("SICK_LEAVE");
+  });
+
+  document.getElementById("wfhForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    executeSearch("WORK_FROM_HOME");
+  });
+
+  document.getElementById("warningForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    executeSearch("WARNING_LETTER");
+  });
 </script>
 </body>
 </html>
