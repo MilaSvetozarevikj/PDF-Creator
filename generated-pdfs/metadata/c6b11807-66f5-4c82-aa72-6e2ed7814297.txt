@@ -1,0 +1,7 @@
+verificationCode=c6b11807-66f5-4c82-aa72-6e2ed7814297
+employeeName=mila
+reason=test
+documentType=WORK_FROM_HOME
+filePath=C:\Users\SystemiX-D-6\Desktop\demo\generated-pdfs\work-from-home-1775565241082.pdf
+createdAt=2026-04-07T14:34:01.100303300
+valid=true

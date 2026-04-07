@@ -1,0 +1,7 @@
+verificationCode=6b630e46-c64e-481d-bf0a-9c460650a76d
+employeeName=mila
+reason=TEST
+documentType=WARNING_LETTER
+filePath=C:\Users\SystemiX-D-6\Desktop\demo\generated-pdfs\warning-letter-1775564408130.pdf
+createdAt=2026-04-07T14:20:08.133943300
+valid=true

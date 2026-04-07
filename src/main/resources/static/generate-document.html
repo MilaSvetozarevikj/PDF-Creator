@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate HR Documents</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #eef2f7, #dbe7f5);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1e3a8a;
+            color: #fff;
+            padding: 24px 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section-title {
+            margin: 25px 0 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3a8a;
+            border-left: 5px solid #2563eb;
+            padding-left: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.2s;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .buttons {
+            margin-top: 30px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 16px;
+            border-radius: 12px;
+            display: none;
+            white-space: pre-wrap;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .note {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Generate HR Documents</h1>
+        <p>Choose a document type and fill the parameters</p>
+    </div>
+
+    <div class="content">
+        <form id="generateForm">
+
+            <div class="section-title">1. Select Document Type</div>
+            <div class="grid">
+                <div class="field full-width">
+                    <label for="documentType">Document Type</label>
+                    <select id="documentType" name="documentType" required>
+                        <option value="">-- Select document type --</option>
+                        <option value="work-from-home">Work From Home</option>
+                        <option value="warning-letter">Warning Letter</option>
+                        <option value="sick-leave">Sick Leave</option>
+                        <option value="vacation-request">Vacation Request</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="documentFieldsWrapper" class="hidden">
+                <div class="section-title">2. Document Data</div>
+                <div class="grid" id="documentFields"></div>
+            </div>
+
+            <div class="buttons">
+                <button type="submit" class="btn-primary">Generate</button>
+                <button type="button" class="btn-secondary" onclick="resetForm()">Reset</button>
+            </div>
+        </form>
+
+        <div id="resultBox" class="result-box"></div>
+    </div>
+</div>
+
+<script>
+    const documentTypeSelect = document.getElementById("documentType");
+    const documentFieldsWrapper = document.getElementById("documentFieldsWrapper");
+    const documentFields = document.getElementById("documentFields");
+    const generateForm = document.getElementById("generateForm");
+    const resultBox = document.getElementById("resultBox");
+
+    const endpointMap = {
+        "work-from-home": "/api/documents/work-from-home/generate",
+        "warning-letter": "/api/documents/warning-letter/generate",
+        "sick-leave": "/api/documents/sick-leave/generate",
+        "vacation-request": "/api/documents/vacation-request/generate"
+    };
+
+    const fieldConfigs = {
+        "work-from-home": [
+            { name: "employeeName", label: "Employee Name", type: "text", required: true },
+            { name: "requestDate", label: "Request Date", type: "text", placeholder: "03.04.2026", required: true },
+            { name: "workFrom", label: "Work From", type: "text", placeholder: "06.04.2026", required: true },
+            { name: "workTo", label: "Work To", type: "text", placeholder: "08.04.2026", required: true },
+            { name: "reason", label: "Reason", type: "textarea", required: true, fullWidth: true },
+            { name: "managerApproval", label: "Manager Approval", type: "text", placeholder: "Pending", required: true },
+            { name: "signatureImage", label: "Signature Image", type: "text", placeholder: "classpath:static/signature.png", required: true, fullWidth: true },
+            { name: "watermarkType", label: "Watermark Type", type: "select", required: true, options: ["TEXT", "IMAGE"] },
+            { name: "watermarkText", label: "Watermark Text", type: "text", placeholder: "INTERNAL", required: false },
+            { name: "watermarkImage", label: "Watermark Image", type: "text", placeholder: "classpath:static/logo.png", required: false }
+        ],
+
+        "warning-letter": [
+            { name: "employeeName", label: "Employee Name", type: "text", required: true },
+            { name: "position", label: "Position", type: "text", required: true },
+            { name: "issueDate", label: "Issue Date", type: "text", placeholder: "03.06.2026", required: true },
+            { name: "reason", label: "Reason", type: "text", placeholder: "Repeated late arrivals", required: true },
+            { name: "description", label: "Description", type: "textarea", required: true, fullWidth: true },
+            { name: "issuedBy", label: "Issued By", type: "text", required: true },
+            { name: "signatureImage", label: "Signature Image", type: "text", placeholder: "classpath:static/signature.png", required: true, fullWidth: true },
+            { name: "watermarkType", label: "Watermark Type", type: "select", required: true, options: ["TEXT", "IMAGE"] },
+            { name: "watermarkText", label: "Watermark Text", type: "text", placeholder: "CONFIDENTIAL", required: false },
+            { name: "watermarkImage", label: "Watermark Image", type: "text", placeholder: "classpath:static/logo.png", required: false }
+        ],
+
+        "sick-leave": [
+            { name: "employeeName", label: "Employee Name", type: "text", required: true },
+            { name: "department", label: "Department", type: "text", required: true },
+            { name: "startDate", label: "Start Date", type: "text", placeholder: "04.04.2026", required: true },
+            { name: "endDate", label: "End Date", type: "text", placeholder: "08.04.2026", required: true },
+            { name: "reason", label: "Reason", type: "text", required: true },
+            { name: "doctorNote", label: "Doctor Note", type: "textarea", required: true, fullWidth: true },
+            { name: "requestDate", label: "Request Date", type: "text", placeholder: "03.04.2026", required: true },
+            { name: "signatureImage", label: "Signature Image", type: "text", placeholder: "classpath:static/signature.png", required: true, fullWidth: true },
+            { name: "watermarkType", label: "Watermark Type", type: "select", required: true, options: ["TEXT", "IMAGE"] },
+            { name: "watermarkText", label: "Watermark Text", type: "text", required: false },
+            { name: "watermarkImage", label: "Watermark Image", type: "text", placeholder: "classpath:static/logo.png", required: false }
+        ],
+
+        "vacation-request": [
+            { name: "fullName", label: "Full Name", type: "text", required: true },
+            { name: "startDate", label: "Start Date", type: "text", placeholder: "01.04.2026", required: true },
+            { name: "endDate", label: "End Date", type: "text", placeholder: "01.04.2026", required: true },
+            { name: "returnDate", label: "Return Date", type: "text", placeholder: "01.04.2026", required: true },
+            { name: "workingDays", label: "Working Days", type: "number", required: true },
+            { name: "watermarkType", label: "Watermark Type", type: "select", required: true, options: ["TEXT", "IMAGE"] },
+            { name: "watermarkText", label: "Watermark Text", type: "text", required: false },
+            { name: "watermarkImage", label: "Watermark Image", type: "text", placeholder: "classpath:static/logo.png", required: false },
+            { name: "signature", label: "Signature", type: "text", placeholder: "classpath:static/signature.png", required: true, fullWidth: true }
+        ]
+    };
+
+    documentTypeSelect.addEventListener("change", function () {
+        renderFields(this.value);
+        hideResult();
+    });
+
+    function renderFields(type) {
+        documentFields.innerHTML = "";
+
+        if (!type || !fieldConfigs[type]) {
+            documentFieldsWrapper.classList.add("hidden");
+            return;
+        }
+
+        const fields = fieldConfigs[type];
+
+        fields.forEach(field => {
+            const wrapper = document.createElement("div");
+            wrapper.className = "field";
+            if (field.fullWidth) {
+                wrapper.classList.add("full-width");
+            }
+
+            const label = document.createElement("label");
+            label.setAttribute("for", field.name);
+            label.textContent = field.label;
+
+            let input;
+
+            if (field.type === "textarea") {
+                input = document.createElement("textarea");
+            } else if (field.type === "select") {
+                input = document.createElement("select");
+
+                const defaultOption = document.createElement("option");
+                defaultOption.value = "";
+                defaultOption.textContent = "-- Select --";
+                input.appendChild(defaultOption);
+
+                field.options.forEach(opt => {
+                    const option = document.createElement("option");
+                    option.value = opt;
+                    option.textContent = opt;
+                    input.appendChild(option);
+                });
+            } else {
+                input = document.createElement("input");
+                input.type = field.type;
+            }
+
+            input.id = field.name;
+            input.name = field.name;
+            input.required = !!field.required;
+
+            if (field.placeholder) {
+                input.placeholder = field.placeholder;
+            }
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(input);
+            documentFields.appendChild(wrapper);
+        });
+
+        documentFieldsWrapper.classList.remove("hidden");
+    }
+
+    generateForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const selectedType = documentTypeSelect.value;
+        const endpoint = endpointMap[selectedType];
+
+        if (!selectedType || !endpoint) {
+            showError("Избери документ.");
+            return;
+        }
+
+        const payload = {};
+        const inputs = documentFields.querySelectorAll("input, textarea, select");
+
+        inputs.forEach(input => {
+            if (input.name) {
+                if (input.type === "number") {
+                    payload[input.name] = input.value === "" ? null : Number(input.value);
+                } else {
+                    payload[input.name] = input.value;
+                }
+            }
+        });
+
+        try {
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const contentType = response.headers.get("content-type") || "";
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                showError(errorText || "Грешка при генерирање.");
+                return;
+            }
+
+            if (contentType.includes("application/pdf")) {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                window.open(url, "_blank");
+                showSuccess("PDF документот е успешно генериран.");
+            } else if (contentType.includes("application/json")) {
+                const data = await response.json();
+                showSuccess("Успешно генерирање:\n\n" + JSON.stringify(data, null, 2));
+            } else {
+                const text = await response.text();
+                showSuccess(text || "Документот е успешно генериран.");
+            }
+
+        } catch (error) {
+            showError("Грешка: " + error.message);
+        }
+    });
+
+    function showSuccess(message) {
+        resultBox.style.display = "block";
+        resultBox.className = "result-box success";
+        resultBox.textContent = message;
+    }
+
+    function showError(message) {
+        resultBox.style.display = "block";
+        resultBox.className = "result-box error";
+        resultBox.textContent = message;
+    }
+
+    function hideResult() {
+        resultBox.style.display = "none";
+        resultBox.textContent = "";
+    }
+
+    function resetForm() {
+        generateForm.reset();
+        documentFields.innerHTML = "";
+        documentFieldsWrapper.classList.add("hidden");
+        hideResult();
+    }
+</script>
+
+</body>
+</html>

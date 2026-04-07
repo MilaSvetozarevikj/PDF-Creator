@@ -1,6 +1,7 @@
 package com.example.demo.DTO;
 
 import com.example.demo.enums.WatermarkType;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 import lombok.Data;
 
@@ -11,8 +12,11 @@ public class WorkFromHomeDTO {
 
     private String verificationCode;
     private String employeeName;
+    @JsonFormat(pattern = "dd.MM.yyyy")
     private LocalDate requestDate;
+    @JsonFormat(pattern = "dd.MM.yyyy")
     private LocalDate workFrom;
+    @JsonFormat(pattern = "dd.MM.yyyy")
     private LocalDate workTo;
     private String reason;
     private String managerApproval;

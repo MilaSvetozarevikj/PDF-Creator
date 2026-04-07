@@ -1,0 +1,7 @@
+verificationCode=f5702b9a-94b5-4e83-8d60-f00458cc9ef1
+employeeName=Ana
+reason=Personal 
+documentType=WORK_FROM_HOME
+filePath=C:\Users\SystemiX-D-6\Desktop\demo\generated-pdfs\work-from-home-1775561223036.pdf
+createdAt=2026-04-07T13:27:03.046767600
+valid=true

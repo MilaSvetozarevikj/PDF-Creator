@@ -42,7 +42,7 @@ public class WorkFromHomeController {
                 .body(html);
     }
 
-    @GetMapping("/verify/{verificationCode}/pdf")
+    @GetMapping("/verify/pdf/{verificationCode}")
     public ResponseEntity<byte[]> getVerifiedPdf(@PathVariable String verificationCode) {
         byte[] pdfBytes = workFromHomeService.getVerifiedPdfBytes(verificationCode);
 

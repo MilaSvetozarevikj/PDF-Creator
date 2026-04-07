@@ -1,0 +1,7 @@
+verificationCode=709992fd-99d7-4e68-8d65-f3fc2ac0620b
+employeeName=mila
+reason=TEST
+documentType=SICK_LEAVE
+filePath=C:\Users\SystemiX-D-6\Desktop\demo\generated-pdfs\sick-leave-1775564461711.pdf
+createdAt=2026-04-07T14:21:01.717937700
+valid=true
