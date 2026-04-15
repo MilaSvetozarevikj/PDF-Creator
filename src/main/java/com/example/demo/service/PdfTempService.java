@@ -83,6 +83,7 @@ public class PdfTempService {
             saveMetadataFile(
                     verificationCode,
                     request.getEmployeeName(),
+                    "VACATION_REQUEST",
                     issuedDate,
                     savedFilePath);
 
@@ -333,6 +334,7 @@ public class PdfTempService {
     private void saveMetadataFile(
             String verificationCode,
             String employeeName,
+            String documentType,
             String issuedDate,
             String filePath) {
         try {
@@ -349,7 +351,7 @@ public class PdfTempService {
                     + "employeeName=" + safe(employeeName) + System.lineSeparator()
                     + "issuedDate=" + issuedDate + System.lineSeparator()
                     + "filePath=" + filePath + System.lineSeparator()
-                    + "documentType=Vacation Request" + System.lineSeparator()
+                    + "documentType=VACATION_REQUEST" + System.lineSeparator()
                     + "valid=true" + System.lineSeparator();
 
             Files.writeString(metadataPath, content);
@@ -476,6 +478,8 @@ public class PdfTempService {
                                 String filePath = metadata.getOrDefault("filePath", "");
                                 String documentType = metadata.getOrDefault("documentType", "");
 
+                                boolean isVacation = "VACATION_REQUEST".equalsIgnoreCase(documentType);
+
                                 boolean matchesVerificationCode = search.getVerificationCode() == null
                                         || search.getVerificationCode().isBlank()
                                         || verificationCode.toLowerCase()
@@ -500,7 +504,7 @@ public class PdfTempService {
                                         || search.getDocumentType().isBlank()
                                         || documentType.toLowerCase().contains(search.getDocumentType().toLowerCase());
 
-                                if (matchesVerificationCode
+                                if (isVacation && matchesVerificationCode
                                         && matchesEmployeeName
                                         && matchesReason
                                         && matchesIssuedDate

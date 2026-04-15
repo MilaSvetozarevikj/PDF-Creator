@@ -1,0 +1,6 @@
+verificationCode=187bc065-aadd-4332-90c5-620ba7133013
+employeeName=Mila
+issuedDate=07.04.2026
+filePath=C:\Users\SystemiX-D-6\Desktop\demo\generated-pdfs\vacation-request-1775568141066.pdf
+documentType=Vacation Request
+valid=true

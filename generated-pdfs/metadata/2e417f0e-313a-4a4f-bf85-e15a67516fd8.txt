@@ -1,0 +1,6 @@
+verificationCode=2e417f0e-313a-4a4f-bf85-e15a67516fd8
+employeeName=
+issuedDate=07.04.2026
+filePath=C:\Users\SystemiX-D-6\Desktop\demo\generated-pdfs\vacation-request-1775567561906.pdf
+documentType=Vacation Request
+valid=true
